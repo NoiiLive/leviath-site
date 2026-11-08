@@ -30,8 +30,8 @@ export const SITE_INFO = {
 //   tag:     optional chip on the thumbnail. Leave it out to use a [TAG] at the start of the Roblox title.
 //   name:    optional, replaces the Roblox title
 export const GAMES = [
-  { placeId: 106022825094913, role: "Developed & published" },
-  { placeId: 127685019935711, role: "Developed & published" },
+  { placeId: 106022825094913, role: "" },
+  { placeId: 127685019935711, role: "" },
   { placeId: 92536179638761, role: "" },
   { placeId: 88373523333820, role: "" },
 ];
