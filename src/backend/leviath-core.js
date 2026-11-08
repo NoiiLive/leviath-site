@@ -92,20 +92,29 @@ async function batched(sub, ids, makePath) {
 }
 
 // "[NEW UPDATE] JoJo's Bizarre Incremental" → name "JoJo's Bizarre Incremental", tag "NEW UPDATE"
+// Roblox titles often carry a status tag: "[UPDATE 3] Name", "✨[ LEGACY ] Name", "【NEW】Name", "Name [BETA]".
+// The first tag with words in it becomes the chip on the card; emoji and symbols around tags and the name are dropped.
 export function splitTitle(raw) {
   const original = String(raw || "").trim();
   let name = original;
   let tag = null;
-  const lead = /^[\[(【]([^\])】]{1,40})[\])】]\s*/u;
+  const take = (inner) => {
+    const words = inner.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!?]+$/gu, "").replace(/\s+/g, " ").trim();
+    if (!tag && /[\p{L}\p{N}]/u.test(words)) tag = words;
+  };
+  const lead = /^[^\p{L}\p{N}\[(【]*[\[(【]([^\])】]{1,40})[\])】]\s*/u;
   let m;
   while ((m = name.match(lead))) {
-    const inner = m[1].trim();
-    // "[🎃RELEASE]" → "RELEASE": emoji around the words are dropped from the chip
-    const words = inner.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!?]+$/gu, "").trim();
-    if (!tag && /[A-Za-z0-9]/.test(words)) tag = words;
+    take(m[1]);
     name = name.slice(m[0].length);
   }
-  return { name: name.trim() || original, tag };
+  const trail = /\s*[\[【]([^\]】]{1,40})[\]】][^\p{L}\p{N}\[【]*$/u;
+  while ((m = name.match(trail)) && m.index > 0) {
+    take(m[1]);
+    name = name.slice(0, m.index);
+  }
+  name = name.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{N}!?)]+$/u, "").trim();
+  return { name: name || original, tag };
 }
 
 export async function buildHub() {
