@@ -34,6 +34,7 @@ export const GAMES = [
   { placeId: 127685019935711, role: "" },
   { placeId: 92536179638761, role: "" },
   { placeId: 88373523333820, role: "" },
+  { placeId: 139732487743769, role: "" },
 ];
 
 // Pitches are saved to the LeviathPitches collection in your CMS, and also posted to Discord through the
